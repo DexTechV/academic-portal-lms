@@ -1,7 +1,15 @@
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
-  background: var(--bg-off-white);
+  background: linear-gradient(135deg, #f5f3ff 0%, #edd8fc 50%, #e0e7ff 100%);
+  background-size: 400% 400%;
+  animation: dashboardGradFlow 15s ease infinite;
+}
+
+@keyframes dashboardGradFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .dashboard-main {
@@ -11,12 +19,15 @@
   flex-direction: column;
   min-height: 100vh;
   transition: margin-left var(--duration-slow) var(--ease-smooth);
+  background: transparent;
 }
 
 .dashboard-content {
   flex: 1;
   padding: var(--space-xl);
   animation: fadeIn 0.4s var(--ease-smooth);
+  position: relative;
+  z-index: 1;
 }
 
 @media (max-width: 768px) {
@@ -26,4 +37,32 @@
   .dashboard-content {
     padding: var(--space-md);
   }
+}
+
+/* ── Modal Dialog Overlay ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 12, 41, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.25s var(--ease-smooth);
+}
+
+.modal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-xl);
+  animation: fadeInScale 0.3s var(--ease-bounce);
+  padding: 32px;
+  border-radius: var(--radius-xl);
+}
+
+.alert-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-left: 5px solid var(--error) !important;
 }

@@ -168,8 +168,9 @@ export function AuthProvider({ children }) {
     profiles.push(newStudentProfile)
 
     let parentResult = null
+    const parentId = 'local-parent-' + Math.random().toString(36).substr(2, 9)
+    
     if (parentData && parentData.email) {
-      const parentId = 'local-parent-' + Math.random().toString(36).substr(2, 9)
       const newParentProfile = {
         id: parentId,
         full_name: parentData.fullName,
@@ -193,8 +194,8 @@ export function AuthProvider({ children }) {
     // Mock auth logins database
     const localAuthList = JSON.parse(localStorage.getItem('dr_gouda_local_auth') || '[]')
     localAuthList.push({ email: studentData.email, password: studentData.password, id: studentId })
-    if (parentData) {
-      localAuthList.push({ email: parentData.email, password: parentData.password, id: parentResult.code })
+    if (parentData && parentData.email) {
+      localAuthList.push({ email: parentData.email, password: parentData.password, id: parentId })
     }
     localStorage.setItem('dr_gouda_local_auth', JSON.stringify(localAuthList))
 
@@ -215,8 +216,8 @@ export function AuthProvider({ children }) {
       }
       const mockAdminProfile = {
         id: 'mock-admin-id',
-        full_name: 'Dr. Gouda (Admin)',
-        role: ROLES.TEACHER,
+        full_name: 'Daniel Isaac (Developer)',
+        role: ROLES.DEVELOPER,
         is_active: true
       }
       
@@ -227,7 +228,28 @@ export function AuthProvider({ children }) {
       return { user: mockAdminUser }
     }
 
-    // 2. Check mock database in localStorage
+    // 2. Check for hardcoded teacher credentials
+    if (emailOrUsername === 'teacher' && password === 'D@#56&jd123') {
+      const mockTeacherUser = {
+        id: 'mock-teacher-id',
+        email: 'teacher@drgouda.com',
+        email_confirmed_at: new Date().toISOString()
+      }
+      const mockTeacherProfile = {
+        id: 'mock-teacher-id',
+        full_name: 'Dr. Gouda (Teacher)',
+        role: ROLES.TEACHER,
+        is_active: true
+      }
+      
+      const mockSession = { user: mockTeacherUser, profile: mockTeacherProfile }
+      localStorage.setItem('dr_gouda_mock_session', JSON.stringify(mockSession))
+      setUser(mockTeacherUser)
+      setProfile(mockTeacherProfile)
+      return { user: mockTeacherUser }
+    }
+
+    // 3. Check mock database in localStorage
     const localAuthList = JSON.parse(localStorage.getItem('dr_gouda_local_auth') || '[]')
     const localUser = localAuthList.find(u => u.email === emailOrUsername && u.password === password)
     if (localUser) {

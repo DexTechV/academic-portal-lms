@@ -30,7 +30,7 @@ const adminNav = [
   { path: '/admin/settings', icon: '⚙️', label: 'Settings' },
 ]
 
-export default function Sidebar({ role }) {
+export default function Sidebar({ role, onOpenSettings }) {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const { profile, logOut } = useAuth()
@@ -68,9 +68,12 @@ export default function Sidebar({ role }) {
         </div>
 
         {/* Profile */}
-        <div className="sidebar-profile">
+        <div className="sidebar-profile" onClick={onOpenSettings} style={{ cursor: 'pointer' }} title="Profile Settings">
           <div className="sidebar-avatar">
-            {profile?.full_name?.charAt(0)?.toUpperCase() || '?'}
+            {profile?.avatar_url ? (
+              <img src={profile.avatar_url} alt="Profile Avatar" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} onError={(e) => { e.target.style.display = 'none'; }} />
+            ) : null}
+            {(!profile?.avatar_url) ? (profile?.full_name?.charAt(0)?.toUpperCase() || '?') : null}
           </div>
           {!collapsed && (
             <div className="sidebar-profile-info">

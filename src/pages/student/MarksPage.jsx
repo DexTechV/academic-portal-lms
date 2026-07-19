@@ -18,13 +18,102 @@ export default function MarksPage() {
 
   async function loadMarks() {
     try {
-      const { data, error } = await supabase
-        .from('exam_marks')
-        .select('*')
-        .eq('student_id', profile.id)
-        .order('created_at', { ascending: true })
-      if (error) throw error
-      setMarks(data || [])
+      const cachedSettings = localStorage.getItem('dr_gouda_settings');
+      let syncWithSheets = false;
+      if (cachedSettings) {
+        try {
+          syncWithSheets = JSON.parse(cachedSettings).syncWithGoogleSheets;
+        } catch (e) {}
+      }
+
+      if (syncWithSheets) {
+        // Legacy Google Sheets CSV Sync Mode
+        const BRANCH_SHEETS = {
+          'Online': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQWNYMF3kzsixS8nJHeNikNbHWE2EiqcuXcXjEdHi0BgyNf7Zs09AiNniVqzzhukzTF9VZemLESN1-X/pub?gid=1911914552&single=true&output=csv',
+          'Port-Said': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQgszw2GolCsW8qbjwZm3B5czYkYEvRTzGiK9Hk18AkLCQMFCqEgIoeYO6cmTpQN69uRJkbW1yL_iuX/pub?gid=2134098599&single=true&output=csv', 
+          'Obour': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRfAjTkNu-ooxKY-Mo2NOhfzuxjBrqnSXT2mMIgFBR9E9od4aOUeiXSfvRh0pxPTIJEc6NupwczArRq/pub?gid=747231785&single=true&output=csv', 
+          'October': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTld1cXJ8U1kU64IFllxPB-5skHEU1hBDpj9f3BE1aiqXqr2Wo6nDxRZurIPynnEvULBSH6JmXdLOd9/pub?gid=2051885946&single=true&output=csv', 
+          'Sherouk': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQygEM-hsp7gCDI6Tx2KY5KdrF5pJch4AnEE6Z4xgXhIE0m8PhPXXzTRDCeCnCy1ZfktEolcQYOLBKk/pub?gid=1892717253&single=true&output=csv',
+          'Yasmine': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTw7dfl2VCeLIDmoAKhxff3bdKtNZbTOcJsGcyGq0IVGtXvcg_BY3V2GfzoYYKga0pC0kIfpICBf66N/pub?gid=196895144&single=true&output=csv',
+        };
+
+        const sheetUrl = BRANCH_SHEETS[profile.branch] || BRANCH_SHEETS['Online'];
+        const response = await fetch(sheetUrl);
+        const text = await response.text();
+        
+        // Parse CSV lines safely
+        const rows = text.split('\n').map(line => {
+          const result = [];
+          let current = '';
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const char = line[i];
+            if (char === '"') {
+              inQuotes = !inQuotes;
+            } else if (char === ',' && !inQuotes) {
+              result.push(current.trim().replace(/^"|"$/g, ''));
+              current = '';
+            } else {
+              current += char;
+            }
+          }
+          result.push(current.trim().replace(/^"|"$/g, ''));
+          return result;
+        });
+
+        if (rows.length < 2) {
+          setMarks([]);
+          return;
+        }
+
+        const headers = rows[0];
+        // Find row for student
+        const studentRow = rows.find(r => r[1]?.toUpperCase() === profile.student_code?.toUpperCase());
+        
+        if (!studentRow) {
+          setMarks([]);
+          return;
+        }
+
+        const parsedMarks = [];
+        // Typically cols index 3+ are exams
+        for (let i = 3; i < headers.length; i++) {
+          const examName = headers[i];
+          const rawScore = studentRow[i];
+          if (!examName || !rawScore) continue;
+
+          // Parse e.g. "18/20" or just "18"
+          let score = 0;
+          let maxScore = 20;
+          if (rawScore.includes('/')) {
+            const parts = rawScore.split('/');
+            score = parseFloat(parts[0]) || 0;
+            maxScore = parseFloat(parts[1]) || 20;
+          } else {
+            score = parseFloat(rawScore) || 0;
+          }
+
+          const grade = calculateGrade(score, maxScore);
+          parsedMarks.push({
+            id: `sheet-${i}`,
+            exam_name: examName,
+            score,
+            max_score: maxScore,
+            grade,
+            created_at: new Date().toISOString()
+          });
+        }
+        setMarks(parsedMarks);
+      } else {
+        // Normal DB Mode
+        const { data, error } = await supabase
+          .from('exam_marks')
+          .select('*')
+          .eq('student_id', profile.id)
+          .order('created_at', { ascending: true })
+        if (error) throw error
+        setMarks(data || [])
+      }
     } catch (err) {
       console.error('Load marks error:', err)
     } finally {

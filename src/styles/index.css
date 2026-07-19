@@ -28,7 +28,7 @@
   --bg-white: #ffffff;
   --bg-off-white: #f8f9fc;
   --bg-light: #f0f2f7;
-  --bg-card: rgba(255, 255, 255, 0.95);
+  --bg-card: rgba(255, 255, 255, 0.72);
   --border-light: rgba(102, 126, 234, 0.12);
   --border-medium: rgba(102, 126, 234, 0.25);
   --text-primary: #1a1a2e;
@@ -204,9 +204,10 @@ h4 { font-size: clamp(1rem, 2.5vw, 1.25rem); }
 .btn-block { width: 100%; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
 
-/* ── Cards ── */
 .card {
   background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-sm);

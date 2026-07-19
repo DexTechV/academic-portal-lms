@@ -103,7 +103,7 @@ export default function LandingPage() {
                 Join Now — It's Free
               </Link>
               <Link to="/login" className="btn btn-hero-secondary">
-                Student Login →
+                Portal Access (Login) →
               </Link>
             </div>
           </div>
@@ -230,12 +230,14 @@ export default function LandingPage() {
             <div className="footer-contact-group">
               <strong>Dr. Gouda:</strong>
               <div className="footer-contact-links">
+                <a href="https://wa.me/201222890132" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
                 <a href="tel:+201222890132">📞 Call</a>
               </div>
             </div>
             <div className="footer-contact-group">
               <strong>Miss Doaa (Assistant):</strong>
               <div className="footer-contact-links">
+                <a href="https://wa.me/201006529131" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
                 <a href="tel:+201006529131">📞 Call</a>
               </div>
             </div>
@@ -243,6 +245,7 @@ export default function LandingPage() {
 
           <div className="footer-credit">
             Made with 💜 by <strong>Dani Isaac</strong> · © {new Date().getFullYear()}
+            <Link to="/signup-assistant" style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.06)', display: 'block', marginTop: '16px' }}>Assistant Portal Creation</Link>
           </div>
         </div>
       </footer>

@@ -3,7 +3,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { supabase } from '../../config'
 import './Header.css'
 
-export default function Header() {
+export default function Header({ onOpenSettings }) {
   const { profile } = useAuth()
   const [notifications, setNotifications] = useState([])
   const [showNotifs, setShowNotifs] = useState(false)
@@ -83,8 +83,11 @@ export default function Header() {
         </div>
 
         {/* Avatar */}
-        <div className="dash-header-avatar">
-          {profile?.full_name?.charAt(0)?.toUpperCase() || '?'}
+        <div className="dash-header-avatar" onClick={onOpenSettings} style={{ cursor: 'pointer' }} title="Profile Settings">
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt="Profile Avatar" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} onError={(e) => { e.target.style.display = 'none'; }} />
+          ) : null}
+          {(!profile?.avatar_url) ? (profile?.full_name?.charAt(0)?.toUpperCase() || '?') : null}
         </div>
       </div>
     </header>

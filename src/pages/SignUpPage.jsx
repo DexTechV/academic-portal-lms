@@ -5,6 +5,29 @@ import { useToast } from '../components/ui/Toast'
 import { generateStudentCode, generateParentCode, DEFAULT_BRANCHES } from '../config'
 import './AuthPages.css'
 
+function PasswordRulesChecklist({ password }) {
+  const hasMinLen = password.length >= 6;
+  const hasCapital = /[A-Z]/.test(password);
+  const hasSpecial = /[0-9]/.test(password) || /[^a-zA-Z0-9]/.test(password);
+
+  return (
+    <div className="password-rules-checklist" style={{ fontSize: '0.8rem', marginTop: '6px', color: 'var(--text-secondary)' }}>
+      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+        <span>{hasMinLen ? '🟢' : '🔴'}</span>
+        <span>At least 6 characters</span>
+      </div>
+      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+        <span>{hasCapital ? '🟢' : '🔴'}</span>
+        <span>At least one capital letter</span>
+      </div>
+      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+        <span>{hasSpecial ? '🟢' : '🔴'}</span>
+        <span>At least one number or symbol</span>
+      </div>
+    </div>
+  );
+}
+
 export default function SignUpPage() {
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
@@ -154,6 +177,7 @@ export default function SignUpPage() {
                   <label>Password *</label>
                   <input className="input-field" type="password" placeholder="Min 6 characters"
                     value={studentData.password} onChange={e => updateStudent('password', e.target.value)} />
+                  <PasswordRulesChecklist password={studentData.password} />
                 </div>
                 <div className="input-group">
                   <label>Confirm Password *</label>
@@ -221,6 +245,7 @@ export default function SignUpPage() {
                   <label>Password</label>
                   <input className="input-field" type="password" placeholder="Min 6 characters"
                     value={parentData.password} onChange={e => updateParent('password', e.target.value)} />
+                  <PasswordRulesChecklist password={parentData.password} />
                 </div>
                 <div className="input-group">
                   <label>Confirm Password</label>

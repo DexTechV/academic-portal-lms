@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
+import SignUpAssistantPage from './pages/SignUpAssistantPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
 import WelcomeCodeScreen from './pages/WelcomeCodeScreen'
 
@@ -82,6 +83,7 @@ function AppRoutes() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={user && profile ? <Navigate to={getHomePath(profile.role)} replace /> : <LoginPage />} />
       <Route path="/signup" element={user ? <Navigate to="/welcome" replace /> : <SignUpPage />} />
+      <Route path="/signup-assistant" element={user ? <Navigate to="/dashboard" replace /> : <SignUpAssistantPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/welcome" element={<WelcomeCodeScreen />} />
 
