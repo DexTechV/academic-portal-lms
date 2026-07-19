@@ -33,12 +33,22 @@ export default function SignUpPage() {
     setParentData(prev => ({ ...prev, [field]: value }))
   }
 
+  function validatePassword(pass) {
+    if (pass.length < 6) return 'Password must be at least 6 characters long.'
+    if (!/[A-Z]/.test(pass)) return 'Password must contain at least one capital letter.'
+    if (!/[0-9]/.test(pass) && !/[^a-zA-Z0-9]/.test(pass)) {
+      return 'Password must contain at least one number or special character.'
+    }
+    return null
+  }
+
   function goToStep2() {
     const { fullName, email, password, confirmPassword, phone, level, branch } = studentData
     if (!fullName || !email || !password || !phone || !level || !branch) {
       toast.warning('Please fill in all fields'); return
     }
-    if (password.length < 6) { toast.warning('Password must be at least 6 characters'); return }
+    const pwdError = validatePassword(password)
+    if (pwdError) { toast.warning(`Student password: ${pwdError}`); return }
     if (password !== confirmPassword) { toast.warning('Passwords do not match'); return }
     setStep(2)
   }
@@ -61,6 +71,8 @@ export default function SignUpPage() {
         if (!parentData.fullName || !parentData.email || !parentData.password) {
           toast.warning('Please fill in parent details or skip'); setLoading(false); return
         }
+        const pwdError = validatePassword(parentData.password)
+        if (pwdError) { toast.warning(`Parent password: ${pwdError}`); setLoading(false); return }
         if (parentData.password !== parentData.confirmPassword) {
           toast.warning('Parent passwords do not match'); setLoading(false); return
         }

@@ -49,12 +49,12 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="input-group">
-              <label htmlFor="login-email">Email</label>
+              <label htmlFor="login-email">Email or Username</label>
               <input
                 id="login-email"
-                type="email"
+                type="text"
                 className="input-field"
-                placeholder="your.email@example.com"
+                placeholder="your.email@example.com or username"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required

@@ -154,35 +154,60 @@ export default function LandingPage() {
       {/* ── TESTIMONIALS ── */}
       <section className="testimonials-section">
         <h2 className="section-title">What Our <span className="gradient-text-hero">A* Students</span> Say</h2>
-        <div className="testimonials-carousel">
-          {(testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS).map((t, i) => (
-            <div
-              key={i}
-              className={`testimonial-card ${i === currentTestimonial ? 'active' : ''}`}
-            >
-              <div className="testimonial-quote">"{t.quote}"</div>
-              <div className="testimonial-author">
-                <div className="testimonial-avatar">{t.student_name?.charAt(0)}</div>
-                <div>
-                  <div className="testimonial-name">{t.student_name}</div>
-                  <div className="testimonial-grade">
-                    {t.grade_achieved && <span className="grade-star">⭐ {t.grade_achieved}</span>}
-                    {t.branch && <span> · {t.branch}</span>}
+        
+        {(() => {
+          const list = testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS;
+          return (
+            <div className="testimonials-carousel-wrapper">
+              <button 
+                className="carousel-nav-btn prev-btn" 
+                onClick={() => setCurrentTestimonial(prev => (prev - 1 + list.length) % list.length)}
+                aria-label="Previous Testimonial"
+              >
+                ‹
+              </button>
+              
+              <div className="testimonials-carousel">
+                {list.map((t, i) => (
+                  <div
+                    key={i}
+                    className={`testimonial-card ${i === currentTestimonial ? 'active' : ''}`}
+                  >
+                    <div className="testimonial-quote">"{t.quote}"</div>
+                    <div className="testimonial-author">
+                      <div className="testimonial-avatar">{t.student_name?.charAt(0)}</div>
+                      <div>
+                        <div className="testimonial-name">{t.student_name}</div>
+                        <div className="testimonial-grade">
+                          {t.grade_achieved && <span className="grade-star">⭐ {t.grade_achieved}</span>}
+                          {t.branch && <span> · {t.branch}</span>}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
+
+              <button 
+                className="carousel-nav-btn next-btn" 
+                onClick={() => setCurrentTestimonial(prev => (prev + 1) % list.length)}
+                aria-label="Next Testimonial"
+              >
+                ›
+              </button>
             </div>
+          );
+        })()}
+
+        <div className="testimonial-dots">
+          {(testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS).map((_, i) => (
+            <button
+              key={i}
+              className={`dot ${i === currentTestimonial ? 'active' : ''}`}
+              onClick={() => setCurrentTestimonial(i)}
+              aria-label={`Testimonial ${i + 1}`}
+            />
           ))}
-          <div className="testimonial-dots">
-            {(testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS).map((_, i) => (
-              <button
-                key={i}
-                className={`dot ${i === currentTestimonial ? 'active' : ''}`}
-                onClick={() => setCurrentTestimonial(i)}
-                aria-label={`Testimonial ${i + 1}`}
-              />
-            ))}
-          </div>
         </div>
       </section>
 
@@ -191,12 +216,31 @@ export default function LandingPage() {
         <div className="footer-content">
           <div className="footer-brand">
             <span className="footer-logo">∫</span>
-            <span>Dr. Gouda's Mathematics Portal</span>
+            <span>Dr. Gouda's Mathematics Academy</span>
           </div>
-          <div className="footer-links">
-            <a href="https://wa.me/" target="_blank" rel="noopener noreferrer">📱 WhatsApp</a>
-            <a href="tel:+20">📞 Phone</a>
+          
+          <div className="footer-contacts-grid">
+            <div className="footer-contact-group">
+              <strong>Dani (Developer):</strong>
+              <div className="footer-contact-links">
+                <a href="https://wa.me/201220505406" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+                <a href="tel:+201220505406">📞 Call</a>
+              </div>
+            </div>
+            <div className="footer-contact-group">
+              <strong>Dr. Gouda:</strong>
+              <div className="footer-contact-links">
+                <a href="tel:+201222890132">📞 Call</a>
+              </div>
+            </div>
+            <div className="footer-contact-group">
+              <strong>Miss Doaa (Assistant):</strong>
+              <div className="footer-contact-links">
+                <a href="tel:+201006529131">📞 Call</a>
+              </div>
+            </div>
           </div>
+
           <div className="footer-credit">
             Made with 💜 by <strong>Dani Isaac</strong> · © {new Date().getFullYear()}
           </div>
